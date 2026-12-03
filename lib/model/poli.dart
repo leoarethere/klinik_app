@@ -13,3 +13,4 @@ class Poli {
         "nama_poli": namaPoli,
       };
 }
+

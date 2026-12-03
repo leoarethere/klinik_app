@@ -3,6 +3,7 @@ import '../model/pegawai.dart';
 import '../service/pegawai_service.dart';
 import 'pegawai_page.dart';
 import 'pegawai_update_form.dart';
+import '../ui/widgets/animations.dart';
 
 class PegawaiDetail extends StatefulWidget {
   final Pegawai pegawai;
@@ -22,99 +23,268 @@ class _PegawaiDetailState extends State<PegawaiDetail> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Detail Pegawai")),
+      appBar: AppBar(
+        title: const Text(
+          "Detail Pegawai",
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        centerTitle: true,
+        elevation: 0,
+        flexibleSpace: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Colors.green, Colors.lightGreen],
+              begin: Alignment.topLeft,
+              end: Alignment.topRight,
+            ),
+          ),
+        ),
+      ),
       body: StreamBuilder<Pegawai>(
         stream: getData(),
         builder: (context, AsyncSnapshot<Pegawai> snapshot) {
           if (snapshot.hasError) {
-            return Text(snapshot.error.toString());
+            return _buildErrorState(snapshot.error.toString());
           }
           if (snapshot.connectionState != ConnectionState.done) {
             return const Center(
-              child: CircularProgressIndicator(),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  CircularProgressIndicator(),
+                  SizedBox(height: 16),
+                  Text("Memuat detail..."),
+                ],
+              ),
             );
           }
           if (!snapshot.hasData &&
               snapshot.connectionState == ConnectionState.done) {
-            return const Text('Data Tidak Ditemukan');
+            return const Center(
+              child: Text('Data Tidak Ditemukan'),
+            );
           }
           final Pegawai dataPegawai = snapshot.data!;
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              _item("NIP", dataPegawai.nip),
-              _item("Nama", dataPegawai.nama),
-              _item("Tanggal Lahir", dataPegawai.tanggalLahir),
-              _item("Nomor Telepon", dataPegawai.nomorTelepon),
-              _item("Email", dataPegawai.email),
-              _item("Password", dataPegawai.password),
-              const SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [_tombolUbah(dataPegawai), _tombolHapus(dataPegawai)],
+          return FadeInContent(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      color: Colors.green.withValues(alpha: 26),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Column(
+                      children: [
+                        const Icon(
+                          Icons.person,
+                          size: 64,
+                          color: Colors.green,
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          "Detail Pegawai",
+                          style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.green[700],
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          "ID: ${dataPegawai.id ?? '-'}",
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.grey[600],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  _infoCard("NIP", dataPegawai.nip, Icons.badge),
+                  const SizedBox(height: 12),
+                  _infoCard("Nama", dataPegawai.nama, Icons.person_outline),
+                  const SizedBox(height: 12),
+                  _infoCard("Tanggal Lahir", dataPegawai.tanggalLahir, Icons.cake),
+                  const SizedBox(height: 12),
+                  _infoCard("Nomor Telepon", dataPegawai.nomorTelepon, Icons.phone),
+                  const SizedBox(height: 12),
+                  _infoCard("Email", dataPegawai.email, Icons.email),
+                  const SizedBox(height: 24),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      _tombolUbah(dataPegawai),
+                      _tombolHapus(dataPegawai),
+                    ],
+                  ),
+                ],
               ),
-            ],
+            ),
           );
         },
       ),
     );
   }
 
-  Widget _item(String label, String value) {
+  Widget _buildErrorState(String error) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.error_outline, size: 64, color: Colors.red),
+          const SizedBox(height: 16),
+          Text(
+            "Terjadi Kesalahan",
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Colors.red[700],
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            error,
+            style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 24),
+          ElevatedButton.icon(
+            onPressed: () => Navigator.pop(context),
+            icon: const Icon(Icons.arrow_back),
+            label: const Text("Kembali"),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.green,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _infoCard(String label, String value, IconData icon) {
     return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
       child: ListTile(
-        title: Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
-        subtitle: Text(value),
+        leading: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: Colors.green.withValues(alpha: 26),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(icon, color: Colors.green, size: 24),
+        ),
+        title: Text(
+          label,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+            color: Colors.grey[600],
+          ),
+        ),
+        subtitle: Text(
+          value,
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
       ),
     );
   }
 
   Widget _tombolUbah(Pegawai pegawai) {
-    return ElevatedButton(
-      onPressed: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => PegawaiUpdateForm(pegawai: pegawai),
+    return Expanded(
+      child: SizedBox(
+        height: 45,
+        child: ElevatedButton(
+          onPressed: () {
+            Navigator.push(
+              context,
+              PageTransition.slideFromRight(PegawaiUpdateForm(pegawai: pegawai)),
+            );
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.green,
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
           ),
-        );
-      },
-      style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
-      child: const Text("Ubah"),
+          child: const Text(
+            "Ubah",
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+        ),
+      ),
     );
   }
 
   Widget _tombolHapus(Pegawai pegawai) {
-    return ElevatedButton(
-      onPressed: () {
-        AlertDialog alertDialog = AlertDialog(
-          content: const Text("Yakin ingin menghapus data ini?"),
-          actions: [
-            ElevatedButton(
-              onPressed: () async {
-                await PegawaiService().hapus(pegawai).then((value) {
-                  if (!mounted) return;
-                  Navigator.pop(context);
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (context) => const PegawaiPage()),
-                  );
-                });
-              },
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-              child: const Text("YA"),
+    return Expanded(
+      child: SizedBox(
+        height: 45,
+        child: ElevatedButton(
+          onPressed: () {
+            AlertDialog alertDialog = AlertDialog(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              title: const Text("Konfirmasi Hapus"),
+              content: const Text("Yakin ingin menghapus data ini?"),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text("Tidak"),
+                ),
+                ElevatedButton(
+                  onPressed: () async {
+                    await PegawaiService().hapus(pegawai).then((value) {
+                      if (!mounted) return;
+                      Navigator.pop(context);
+                      Navigator.pushReplacement(
+                        context,
+                        PageTransition.slideFromRight(const PegawaiPage()),
+                      );
+                    });
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.red,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  child: const Text("YA"),
+                ),
+              ],
+            );
+            showDialog(context: context, builder: (context) => alertDialog);
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.red,
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
             ),
-            ElevatedButton(
-              onPressed: () => Navigator.pop(context),
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
-              child: const Text("Tidak"),
-            ),
-          ],
-        );
-        showDialog(context: context, builder: (context) => alertDialog);
-      },
-      style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-      child: const Text("Hapus"),
+          ),
+          child: const Text(
+            "Hapus",
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+        ),
+      ),
     );
   }
 }
+

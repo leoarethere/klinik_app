@@ -41,3 +41,4 @@ class UserInfo {
     await pref.clear();
   }
 }
+

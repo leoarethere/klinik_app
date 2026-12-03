@@ -32,3 +32,4 @@ class Pasien {
         "alamat": alamat,
       };
 }
+

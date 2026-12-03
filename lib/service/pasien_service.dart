@@ -38,3 +38,4 @@ class PasienService {
     return result;
   }
 }
+

@@ -12,3 +12,4 @@ class LoginService {
     return isLogin;
   }
 }
+

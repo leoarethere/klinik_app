@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../model/pegawai.dart';
 import '../service/pegawai_service.dart';
 import 'pegawai_detail.dart';
+import '../ui/widgets/animations.dart';
 
 class PegawaiForm extends StatefulWidget {
   const PegawaiForm({super.key});
@@ -13,7 +14,6 @@ class PegawaiForm extends StatefulWidget {
 class _PegawaiFormState extends State<PegawaiForm> {
   final _formKey = GlobalKey<FormState>();
 
-  // 6 controller sesuai 6 field Pegawai
   final _nipCtrl = TextEditingController();
   final _namaCtrl = TextEditingController();
   final _tglLahirCtrl = TextEditingController();
@@ -21,83 +21,230 @@ class _PegawaiFormState extends State<PegawaiForm> {
   final _emailCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
 
+  Future<void> _pickDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(1900),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null) {
+      setState(() {
+        _tglLahirCtrl.text = "${picked.year}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}";
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Tambah Pegawai")),
-      body: SingleChildScrollView(
-        child: Form(
-          key: _formKey,
-          child: Column(
-            children: [
-              _fieldNIP(),
-              _fieldNama(),
-              _fieldTanggalLahir(),
-              _fieldTelepon(),
-              _fieldEmail(),
-              _fieldPassword(),
-              const SizedBox(height: 20),
-              _tombolSimpan(),
-            ],
+      appBar: AppBar(
+        title: const Text(
+          "Tambah Pegawai",
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        centerTitle: true,
+        elevation: 0,
+        flexibleSpace: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Colors.green, Colors.lightGreen],
+              begin: Alignment.topLeft,
+              end: Alignment.topRight,
+            ),
+          ),
+        ),
+      ),
+      body: FadeInContent(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Icon(
+                  Icons.person_add,
+                  size: 64,
+                  color: Colors.green,
+                ),
+                const SizedBox(height: 24),
+                Text(
+                  "Tambah Data Pegawai",
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.green[700],
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  "Isi data pegawai yang akan ditambahkan",
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.grey[600],
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 32),
+                _buildField("NIP", _nipCtrl, null, false),
+                const SizedBox(height: 16),
+                _buildField("Nama", _namaCtrl, null, false),
+                const SizedBox(height: 16),
+                _buildTanggalLahirField(),
+                const SizedBox(height: 16),
+                _buildField("Nomor Telepon", _teleponCtrl, TextInputType.phone, false),
+                const SizedBox(height: 16),
+                _buildField("Email", _emailCtrl, TextInputType.emailAddress, false),
+                const SizedBox(height: 16),
+                _buildField("Password", _passwordCtrl, null, true),
+                const SizedBox(height: 32),
+                _tombolSimpan(),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _fieldNIP() => TextField(
-        decoration: const InputDecoration(labelText: "NIP"),
-        controller: _nipCtrl,
-      );
+  Widget _buildField(String label, TextEditingController ctrl, TextInputType? keyboard, bool obscure) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+            color: Colors.green[700],
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextFormField(
+          decoration: InputDecoration(
+            hintText: "Masukkan $label",
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: Colors.green),
+            ),
+            filled: true,
+            fillColor: Colors.grey[50],
+          ),
+          controller: ctrl,
+          keyboardType: keyboard,
+          obscureText: obscure,
+          validator: (value) {
+            if (value == null || value.isEmpty) {
+              return '$label tidak boleh kosong';
+            }
+            return null;
+          },
+        ),
+      ],
+    );
+  }
 
-  Widget _fieldNama() => TextField(
-        decoration: const InputDecoration(labelText: "Nama"),
-        controller: _namaCtrl,
-      );
-
-  Widget _fieldTanggalLahir() => TextField(
-        decoration: const InputDecoration(labelText: "Tanggal Lahir (YYYY-MM-DD)"),
-        controller: _tglLahirCtrl,
-      );
-
-  Widget _fieldTelepon() => TextField(
-        decoration: const InputDecoration(labelText: "Nomor Telepon"),
-        controller: _teleponCtrl,
-        keyboardType: TextInputType.phone,
-      );
-
-  Widget _fieldEmail() => TextField(
-        decoration: const InputDecoration(labelText: "Email"),
-        controller: _emailCtrl,
-        keyboardType: TextInputType.emailAddress,
-      );
-
-  Widget _fieldPassword() => TextField(
-        decoration: const InputDecoration(labelText: "Password"),
-        controller: _passwordCtrl,
-        obscureText: true,
-      );
+  Widget _buildTanggalLahirField() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          "Tanggal Lahir",
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+            color: Colors.green,
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextFormField(
+          decoration: InputDecoration(
+            hintText: "Pilih tanggal lahir",
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: Colors.green),
+            ),
+            filled: true,
+            fillColor: Colors.grey[50],
+          ),
+          controller: _tglLahirCtrl,
+          readOnly: true,
+          onTap: () => _pickDate(context),
+          validator: (value) {
+            if (value == null || value.isEmpty) {
+              return 'Tanggal Lahir tidak boleh kosong';
+            }
+            return null;
+          },
+        ),
+      ],
+    );
+  }
 
   Widget _tombolSimpan() {
-    return ElevatedButton(
-      onPressed: () async {
-        Pegawai pegawai = Pegawai(
-          nip: _nipCtrl.text,
-          nama: _namaCtrl.text,
-          tanggalLahir: _tglLahirCtrl.text,
-          nomorTelepon: _teleponCtrl.text,
-          email: _emailCtrl.text,
-          password: _passwordCtrl.text,
-        );
-        await PegawaiService().simpan(pegawai).then((value) {
-          if (!mounted) return;
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (context) => PegawaiDetail(pegawai: value)),
+    return SizedBox(
+      width: double.infinity,
+      height: 50,
+      child: ElevatedButton(
+        onPressed: () async {
+          if (!_formKey.currentState!.validate()) {
+            return;
+          }
+
+          Pegawai pegawai = Pegawai(
+            nip: _nipCtrl.text,
+            nama: _namaCtrl.text,
+            tanggalLahir: _tglLahirCtrl.text,
+            nomorTelepon: _teleponCtrl.text,
+            email: _emailCtrl.text,
+            password: _passwordCtrl.text,
           );
-        });
-      },
-      child: const Text("Simpan"),
+          await PegawaiService().simpan(pegawai).then((value) {
+            if (!mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Row(
+                  children: [
+                    Icon(Icons.check_circle, color: Colors.white),
+                    SizedBox(width: 8),
+                    Text("Pegawai berhasil ditambahkan"),
+                  ],
+                ),
+                backgroundColor: Colors.green,
+                duration: Duration(seconds: 2),
+                behavior: SnackBarBehavior.floating,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+            );
+            Navigator.pushReplacement(
+              context,
+              PageTransition.slideFromRight(PegawaiDetail(pegawai: value)),
+            );
+          });
+        },
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.green,
+          foregroundColor: Colors.white,
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+        child: const Text(
+          "Simpan",
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        ),
+      ),
     );
   }
 
@@ -112,3 +259,4 @@ class _PegawaiFormState extends State<PegawaiForm> {
     super.dispose();
   }
 }
+

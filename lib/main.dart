@@ -21,13 +21,14 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         appBarTheme: const AppBarTheme(
-          backgroundColor: Colors.blue,
+          backgroundColor: Colors.green,
           foregroundColor: Colors.white,
           elevation: 0,
         ),
-        primarySwatch: Colors.blue,
+        primarySwatch: Colors.green,
       ),
       home: token == null ? const Login() : const Beranda(),
     );
   }
 }
+

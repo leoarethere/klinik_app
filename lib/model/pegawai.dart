@@ -36,3 +36,4 @@ class Pegawai {
         "password": password,
       };
 }
+

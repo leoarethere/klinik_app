@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../model/pasien.dart';
 import 'pasien_detail.dart';
+import '../ui/widgets/animations.dart';
 
 class PasienItem extends StatelessWidget {
   final Pasien pasien;
@@ -10,19 +11,53 @@ class PasienItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      child: Card(
-        child: ListTile(
-          title: Text(pasien.nama),
-        ),
-      ),
       onTap: () {
         Navigator.push(
           context,
-          MaterialPageRoute(
-            builder: (context) => PasienDetail(pasien: pasien),
-          ),
+          PageTransition.slideFromRight(PasienDetail(pasien: pasien)),
         );
       },
+      child: Card(
+        elevation: 3,
+        shadowColor: Colors.green.withValues(alpha: 51),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: ListTile(
+          contentPadding: const EdgeInsets.all(16),
+          leading: Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: Colors.green.withValues(alpha: 26),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: const Icon(
+              Icons.person,
+              color: Colors.green,
+              size: 28,
+            ),
+          ),
+          title: Text(
+            pasien.nama,
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+            ),
+          ),
+          subtitle: Text(
+            "RM: ${pasien.nomorRm}",
+            style: TextStyle(
+              color: Colors.grey[600],
+              fontSize: 14,
+            ),
+          ),
+          trailing: const Icon(
+            Icons.chevron_right,
+            color: Colors.grey,
+          ),
+        ),
+      ),
     );
   }
 }
+

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../model/pasien.dart';
+import '../service/pasien_service.dart';
 import 'pasien_detail.dart';
 
 class PasienForm extends StatefulWidget {
@@ -71,7 +72,7 @@ class _PasienFormState extends State<PasienForm> {
 
   Widget _tombolSimpan() {
     return ElevatedButton(
-      onPressed: () {
+      onPressed: () async {
         Pasien pasien = Pasien(
           nomorRm: _nomorRmCtrl.text,
           nama: _namaCtrl.text,
@@ -79,12 +80,13 @@ class _PasienFormState extends State<PasienForm> {
           nomorTelepon: _teleponCtrl.text,
           alamat: _alamatCtrl.text,
         );
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (context) => PasienDetail(pasien: pasien),
-          ),
-        );
+        await PasienService().simpan(pasien).then((value) {
+          if (!mounted) return;
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => PasienDetail(pasien: value)),
+          );
+        });
       },
       child: const Text("Simpan"),
     );

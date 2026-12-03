@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../helpers/user_info.dart';
 import '../ui/beranda.dart';
 import '../ui/login.dart';
 import '../ui/poli_page.dart';
@@ -75,7 +76,9 @@ class Sidebar extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.logout, color: Colors.red),
             title: const Text("Keluar", style: TextStyle(color: Colors.red)),
-            onTap: () {
+            onTap: () async {
+              await UserInfo().logout();
+              if (!context.mounted) return;
               Navigator.pushAndRemoveUntil(
                 context,
                 MaterialPageRoute(builder: (context) => const Login()),

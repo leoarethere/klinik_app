@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../model/poli.dart';
+import '../service/poli_service.dart';
 import 'poli_page.dart';
 import 'poli_update_form.dart';
 
@@ -13,38 +14,60 @@ class PoliDetail extends StatefulWidget {
 }
 
 class _PoliDetailState extends State<PoliDetail> {
+  Stream<Poli> getData() async* {
+    Poli data = await PoliService().getById(widget.poli.id.toString());
+    yield data;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text("Detail Poli")),
-      body: Column(
-        children: [
-          const SizedBox(height: 20),
-          Text(
-            "Nama Poli : ${widget.poli.namaPoli}",
-            style: const TextStyle(fontSize: 20),
-          ),
-          const SizedBox(height: 20),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      body: StreamBuilder<Poli>(
+        stream: getData(),
+        builder: (context, AsyncSnapshot<Poli> snapshot) {
+          if (snapshot.hasError) {
+            return Text(snapshot.error.toString());
+          }
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
+          }
+          if (!snapshot.hasData &&
+              snapshot.connectionState == ConnectionState.done) {
+            return const Text('Data Tidak Ditemukan');
+          }
+          final Poli dataPoli = snapshot.data!;
+          return Column(
             children: [
-              _tombolUbah(),
-              _tombolHapus(),
+              const SizedBox(height: 20),
+              Text(
+                "Nama Poli : ${dataPoli.namaPoli}",
+                style: const TextStyle(fontSize: 20),
+              ),
+              const SizedBox(height: 20),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  _tombolUbah(dataPoli),
+                  _tombolHapus(dataPoli),
+                ],
+              ),
             ],
-          ),
-        ],
+          );
+        },
       ),
     );
   }
 
-  // ===== TOMBOL UBAH =====
-  Widget _tombolUbah() {
+  Widget _tombolUbah(Poli poli) {
     return ElevatedButton(
       onPressed: () {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => PoliUpdateForm(poli: widget.poli),
+            builder: (context) => PoliUpdateForm(poli: poli),
           ),
         );
       },
@@ -53,29 +76,29 @@ class _PoliDetailState extends State<PoliDetail> {
     );
   }
 
-  // ===== TOMBOL HAPUS =====
-  Widget _tombolHapus() {
+  Widget _tombolHapus(Poli poli) {
     return ElevatedButton(
       onPressed: () {
         AlertDialog alertDialog = AlertDialog(
           content: const Text("Yakin ingin menghapus data ini?"),
           actions: [
-            // Tombol YA
             ElevatedButton(
-              onPressed: () {
-                Navigator.pop(context); // tutup dialog
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(builder: (context) => const PoliPage()),
-                );
+              onPressed: () async {
+                await PoliService().hapus(poli).then((value) {
+                  if (!mounted) return;
+                  Navigator.pop(context);
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (context) => const PoliPage()),
+                  );
+                });
               },
               style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
               child: const Text("YA"),
             ),
-            // Tombol Tidak
             ElevatedButton(
               onPressed: () {
-                Navigator.pop(context); // tutup dialog saja
+                Navigator.pop(context);
               },
               style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
               child: const Text("Tidak"),

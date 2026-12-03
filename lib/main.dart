@@ -1,15 +1,23 @@
 import 'package:flutter/material.dart';
+import 'helpers/user_info.dart';
 import 'ui/beranda.dart';
+import 'ui/login.dart';
 
-void main() => runApp(const MyApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  var token = await UserInfo().getToken();
+  runApp(MyApp(token: token));
+}
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final String? token;
+
+  const MyApp({super.key, this.token});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Klinik APP',
+      title: "Klinik APP",
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         appBarTheme: const AppBarTheme(
@@ -19,7 +27,7 @@ class MyApp extends StatelessWidget {
         ),
         primarySwatch: Colors.blue,
       ),
-      home: const Beranda(),  // 👈 halaman awal = Beranda
+      home: token == null ? const Login() : const Beranda(),
     );
   }
 }

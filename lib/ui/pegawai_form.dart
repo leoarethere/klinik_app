@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../model/pegawai.dart';
+import '../service/pegawai_service.dart';
 import 'pegawai_detail.dart';
 
 class PegawaiForm extends StatefulWidget {
@@ -79,7 +80,7 @@ class _PegawaiFormState extends State<PegawaiForm> {
 
   Widget _tombolSimpan() {
     return ElevatedButton(
-      onPressed: () {
+      onPressed: () async {
         Pegawai pegawai = Pegawai(
           nip: _nipCtrl.text,
           nama: _namaCtrl.text,
@@ -88,12 +89,13 @@ class _PegawaiFormState extends State<PegawaiForm> {
           email: _emailCtrl.text,
           password: _passwordCtrl.text,
         );
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (context) => PegawaiDetail(pegawai: pegawai),
-          ),
-        );
+        await PegawaiService().simpan(pegawai).then((value) {
+          if (!mounted) return;
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => PegawaiDetail(pegawai: value)),
+          );
+        });
       },
       child: const Text("Simpan"),
     );

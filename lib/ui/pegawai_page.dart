@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import '../model/pegawai.dart';
+import '../service/pegawai_service.dart';
 import '../widget/sidebar.dart';
-import 'pegawai_detail.dart';
 import 'pegawai_form.dart';
+import 'pegawai_item.dart';
 
 class PegawaiPage extends StatefulWidget {
   const PegawaiPage({super.key});
@@ -12,40 +13,15 @@ class PegawaiPage extends StatefulWidget {
 }
 
 class _PegawaiPageState extends State<PegawaiPage> {
-  final List<Pegawai> _listPegawai = [
-    Pegawai(
-      id: "1",
-      nip: "P001",
-      nama: "Budi Santoso",
-      tanggalLahir: "1990-01-15",
-      nomorTelepon: "081234567890",
-      email: "budi@klinik.com",
-      password: "12345",
-    ),
-    Pegawai(
-      id: "2",
-      nip: "P002",
-      nama: "Siti Aminah",
-      tanggalLahir: "1992-05-20",
-      nomorTelepon: "081298765432",
-      email: "siti@klinik.com",
-      password: "12345",
-    ),
-    Pegawai(
-      id: "3",
-      nip: "P003",
-      nama: "Andi Wijaya",
-      tanggalLahir: "1988-11-02",
-      nomorTelepon: "081377788899",
-      email: "andi@klinik.com",
-      password: "12345",
-    ),
-  ];
+  Stream<List<Pegawai>> getList() async* {
+    List<Pegawai> data = await PegawaiService().listData();
+    yield data;
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      drawer: const Sidebar(),        // 👈 tambahkan
+      drawer: const Sidebar(),
       appBar: AppBar(
         title: const Text("Data Pegawai"),
         actions: [
@@ -60,25 +36,25 @@ class _PegawaiPageState extends State<PegawaiPage> {
           ),
         ],
       ),
-      body: ListView.builder(
-        itemCount: _listPegawai.length,
-        itemBuilder: (context, index) {
-          final pegawai = _listPegawai[index];
-          return GestureDetector(
-            child: Card(
-              child: ListTile(
-                leading: const Icon(Icons.person),
-                title: Text(pegawai.nama),
-                subtitle: Text("NIP: ${pegawai.nip}"),
-              ),
-            ),
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => PegawaiDetail(pegawai: pegawai),
-                ),
-              );
+      body: StreamBuilder<List<Pegawai>>(
+        stream: getList(),
+        builder: (context, AsyncSnapshot<List<Pegawai>> snapshot) {
+          if (snapshot.hasError) {
+            return Text(snapshot.error.toString());
+          }
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
+          }
+          if (!snapshot.hasData &&
+              snapshot.connectionState == ConnectionState.done) {
+            return const Text('Data Kosong');
+          }
+          return ListView.builder(
+            itemCount: snapshot.data!.length,
+            itemBuilder: (context, index) {
+              return PegawaiItem(pegawai: snapshot.data![index]);
             },
           );
         },

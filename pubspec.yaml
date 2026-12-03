@@ -34,6 +34,8 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^2.0.0
+  dio: ^5.6.0
+  shared_preferences: ^2.3.2
 
 dev_dependencies:
   flutter_test:
@@ -45,6 +47,12 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+
+# Workaround: shared_preferences_foundation >=2.6 memakai paket objective_c
+# yang build hook native-nya gagal jika path Flutter SDK mengandung spasi
+# (mis. "C:\Program Kuliah\..."), sehingga `flutter build`/`flutter test` error.
+dependency_overrides:
+  shared_preferences_foundation: 2.5.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

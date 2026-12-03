@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../model/pasien.dart';
+import '../service/pasien_service.dart';
 import 'pasien_detail.dart';
 
 class PasienUpdateForm extends StatefulWidget {
@@ -20,14 +21,24 @@ class _PasienUpdateFormState extends State<PasienUpdateForm> {
   final _teleponCtrl = TextEditingController();
   final _alamatCtrl = TextEditingController();
 
+  Future<Pasien> getData() async {
+    Pasien data = await PasienService().getById(widget.pasien.id.toString());
+    if (mounted) {
+      setState(() {
+        _nomorRmCtrl.text = data.nomorRm;
+        _namaCtrl.text = data.nama;
+        _tglLahirCtrl.text = data.tanggalLahir;
+        _teleponCtrl.text = data.nomorTelepon;
+        _alamatCtrl.text = data.alamat;
+      });
+    }
+    return data;
+  }
+
   @override
   void initState() {
     super.initState();
-    _nomorRmCtrl.text = widget.pasien.nomorRm;
-    _namaCtrl.text = widget.pasien.nama;
-    _tglLahirCtrl.text = widget.pasien.tanggalLahir;
-    _teleponCtrl.text = widget.pasien.nomorTelepon;
-    _alamatCtrl.text = widget.pasien.alamat;
+    getData();
   }
 
   @override
@@ -66,23 +77,23 @@ class _PasienUpdateFormState extends State<PasienUpdateForm> {
 
   Widget _tombolSimpan() {
     return ElevatedButton(
-      onPressed: () {
-        Pasien pasienBaru = Pasien(
-          id: widget.pasien.id,
+      onPressed: () async {
+        Pasien pasien = Pasien(
           nomorRm: _nomorRmCtrl.text,
           nama: _namaCtrl.text,
           tanggalLahir: _tglLahirCtrl.text,
           nomorTelepon: _teleponCtrl.text,
           alamat: _alamatCtrl.text,
         );
-
-        Navigator.pop(context);
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (context) => PasienDetail(pasien: pasienBaru),
-          ),
-        );
+        String id = widget.pasien.id.toString();
+        await PasienService().ubah(pasien, id).then((value) {
+          if (!mounted) return;
+          Navigator.pop(context);
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => PasienDetail(pasien: value)),
+          );
+        });
       },
       child: const Text("Simpan Perubahan"),
     );

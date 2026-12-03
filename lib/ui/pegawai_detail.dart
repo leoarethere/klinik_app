@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../model/pegawai.dart';
+import '../service/pegawai_service.dart';
 import 'pegawai_page.dart';
 import 'pegawai_update_form.dart';
 
@@ -13,25 +14,48 @@ class PegawaiDetail extends StatefulWidget {
 }
 
 class _PegawaiDetailState extends State<PegawaiDetail> {
+  Stream<Pegawai> getData() async* {
+    Pegawai data = await PegawaiService().getById(widget.pegawai.id.toString());
+    yield data;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text("Detail Pegawai")),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          _item("NIP", widget.pegawai.nip),
-          _item("Nama", widget.pegawai.nama),
-          _item("Tanggal Lahir", widget.pegawai.tanggalLahir),
-          _item("Nomor Telepon", widget.pegawai.nomorTelepon),
-          _item("Email", widget.pegawai.email),
-          _item("Password", widget.pegawai.password),
-          const SizedBox(height: 20),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [_tombolUbah(), _tombolHapus()],
-          ),
-        ],
+      body: StreamBuilder<Pegawai>(
+        stream: getData(),
+        builder: (context, AsyncSnapshot<Pegawai> snapshot) {
+          if (snapshot.hasError) {
+            return Text(snapshot.error.toString());
+          }
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
+          }
+          if (!snapshot.hasData &&
+              snapshot.connectionState == ConnectionState.done) {
+            return const Text('Data Tidak Ditemukan');
+          }
+          final Pegawai dataPegawai = snapshot.data!;
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              _item("NIP", dataPegawai.nip),
+              _item("Nama", dataPegawai.nama),
+              _item("Tanggal Lahir", dataPegawai.tanggalLahir),
+              _item("Nomor Telepon", dataPegawai.nomorTelepon),
+              _item("Email", dataPegawai.email),
+              _item("Password", dataPegawai.password),
+              const SizedBox(height: 20),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [_tombolUbah(dataPegawai), _tombolHapus(dataPegawai)],
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -45,13 +69,13 @@ class _PegawaiDetailState extends State<PegawaiDetail> {
     );
   }
 
-  Widget _tombolUbah() {
+  Widget _tombolUbah(Pegawai pegawai) {
     return ElevatedButton(
       onPressed: () {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => PegawaiUpdateForm(pegawai: widget.pegawai),
+            builder: (context) => PegawaiUpdateForm(pegawai: pegawai),
           ),
         );
       },
@@ -60,19 +84,22 @@ class _PegawaiDetailState extends State<PegawaiDetail> {
     );
   }
 
-  Widget _tombolHapus() {
+  Widget _tombolHapus(Pegawai pegawai) {
     return ElevatedButton(
       onPressed: () {
         AlertDialog alertDialog = AlertDialog(
           content: const Text("Yakin ingin menghapus data ini?"),
           actions: [
             ElevatedButton(
-              onPressed: () {
-                Navigator.pop(context);
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(builder: (context) => const PegawaiPage()),
-                );
+              onPressed: () async {
+                await PegawaiService().hapus(pegawai).then((value) {
+                  if (!mounted) return;
+                  Navigator.pop(context);
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (context) => const PegawaiPage()),
+                  );
+                });
               },
               style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
               child: const Text("YA"),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../service/login_service.dart';
 import 'beranda.dart';
 
 class Login extends StatefulWidget {
@@ -66,17 +67,36 @@ class _LoginState extends State<Login> {
 
   Widget _tombolLogin() {
     return SizedBox(
-      width: double.infinity,
+      width: MediaQuery.of(context).size.width,
       child: ElevatedButton(
-        onPressed: () {
-          // Sementara: langsung ke Beranda tanpa validasi
-          // (login dummy akan dibuat di Pertemuan 10)
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (context) => const Beranda()),
-          );
-        },
         child: const Text("Login"),
+        onPressed: () async {
+          String username = _usernameCtrl.text;
+          String password = _passwordCtrl.text;
+          await LoginService().login(username, password).then((value) {
+            if (!mounted) return;
+            if (value == true) {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (context) => const Beranda()),
+              );
+            } else {
+              AlertDialog alertDialog = AlertDialog(
+                content: const Text("Username atau Password Tidak Valid"),
+                actions: [
+                  ElevatedButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
+                    child: const Text("OK"),
+                  ),
+                ],
+              );
+              showDialog(context: context, builder: (context) => alertDialog);
+            }
+          });
+        },
       ),
     );
   }

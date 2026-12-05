@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import '../model/pasien.dart';
 import '../service/pasien_service.dart';
-import 'pasien_detail.dart';
 import '../ui/widgets/animations.dart';
+import '../theme/app_theme.dart';
 
 class PasienForm extends StatefulWidget {
   const PasienForm({super.key});
@@ -37,23 +37,7 @@ class _PasienFormState extends State<PasienForm> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          "Tambah Pasien",
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        centerTitle: true,
-        elevation: 0,
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Colors.green, Colors.teal],
-              begin: Alignment.topLeft,
-              end: Alignment.topRight,
-            ),
-          ),
-        ),
-      ),
+      appBar: const AppGradientAppBar("Tambah Pasien"),
       body: FadeInContent(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -65,24 +49,24 @@ class _PasienFormState extends State<PasienForm> {
                 const Icon(
                   Icons.person_add,
                   size: 64,
-                  color: Colors.green,
+                  color: AppColors.pasien,
                 ),
                 const SizedBox(height: 24),
-                Text(
+                const Text(
                   "Tambah Data Pasien",
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
-                    color: Colors.green[700],
+                    color: AppColors.textPrimary,
                   ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 8),
-                Text(
+                const Text(
                   "Isi data pasien yang akan ditambahkan",
                   style: TextStyle(
                     fontSize: 14,
-                    color: Colors.grey[600],
+                    color: AppColors.textSecondary,
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -112,10 +96,10 @@ class _PasienFormState extends State<PasienForm> {
       children: [
         Text(
           label,
-          style: TextStyle(
+          style: const TextStyle(
             fontSize: 14,
-            fontWeight: FontWeight.w500,
-            color: Colors.green[700],
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 8),
@@ -127,10 +111,10 @@ class _PasienFormState extends State<PasienForm> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Colors.green),
+              borderSide: const BorderSide(color: AppColors.primary),
             ),
             filled: true,
-            fillColor: Colors.grey[50],
+            fillColor: AppColors.surface,
           ),
           controller: ctrl,
           keyboardType: keyboard,
@@ -155,8 +139,8 @@ class _PasienFormState extends State<PasienForm> {
           "Tanggal Lahir",
           style: TextStyle(
             fontSize: 14,
-            fontWeight: FontWeight.w500,
-            color: Colors.green,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 8),
@@ -168,10 +152,10 @@ class _PasienFormState extends State<PasienForm> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Colors.green),
+              borderSide: const BorderSide(color: AppColors.primary),
             ),
             filled: true,
-            fillColor: Colors.grey[50],
+            fillColor: AppColors.surface,
           ),
           controller: _tglLahirCtrl,
           readOnly: true,
@@ -204,7 +188,8 @@ class _PasienFormState extends State<PasienForm> {
             nomorTelepon: _teleponCtrl.text,
             alamat: _alamatCtrl.text,
           );
-          await PasienService().simpan(pasien).then((value) {
+          try {
+            final value = await PasienService().simpan(pasien);
             if (!mounted) return;
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
@@ -215,7 +200,7 @@ class _PasienFormState extends State<PasienForm> {
                     Text("Pasien berhasil ditambahkan"),
                   ],
                 ),
-                backgroundColor: Colors.green,
+                backgroundColor: AppColors.success,
                 duration: Duration(seconds: 2),
                 behavior: SnackBarBehavior.floating,
                 shape: RoundedRectangleBorder(
@@ -223,16 +208,23 @@ class _PasienFormState extends State<PasienForm> {
                 ),
               ),
             );
-            Navigator.pushReplacement(
-              context,
-              PageTransition.slideFromRight(PasienDetail(pasien: value)),
+            // Kembali ke daftar dengan membawa data yang baru dibuat agar
+            // langsung tampil tanpa perlu memuat ulang.
+            Navigator.pop(context, value);
+          } catch (e) {
+            if (!mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text("Gagal menyimpan data: $e"),
+                backgroundColor: AppColors.error,
+              ),
             );
-          });
+          }
         },
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.green,
+          backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
-          elevation: 2,
+          elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),

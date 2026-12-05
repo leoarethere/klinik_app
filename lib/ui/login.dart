@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../service/login_service.dart';
 import 'beranda.dart';
 import '../ui/widgets/animations.dart';
+import '../theme/app_theme.dart';
 
 class Login extends StatefulWidget {
   const Login({super.key});
@@ -48,33 +49,47 @@ class _LoginState extends State<Login> with SingleTickerProviderStateMixin {
           child: Container(
             height: MediaQuery.of(context).size.height,
             padding: const EdgeInsets.all(24),
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [AppColors.background, Color(0xFFE8F3F2)],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+              ),
+            ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 FadeTransition(
                   opacity: _fadeAnimation,
-                  child: const Column(
+                  child: Column(
                     children: [
-                      Icon(
-                        Icons.local_hospital,
-                        size: 80,
-                        color: Colors.green,
+                      Container(
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary.withValues(alpha: 0.10),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.local_hospital,
+                          size: 56,
+                          color: AppColors.primary,
+                        ),
                       ),
-                      SizedBox(height: 16),
-                      Text(
+                      const SizedBox(height: 20),
+                      const Text(
                         "Login Admin",
                         style: TextStyle(
                           fontSize: 28,
                           fontWeight: FontWeight.bold,
-                          color: Colors.green,
+                          color: AppColors.textPrimary,
                         ),
                       ),
-                      SizedBox(height: 8),
-                      Text(
+                      const SizedBox(height: 8),
+                      const Text(
                         "Silakan masuk untuk melanjutkan",
                         style: TextStyle(
                           fontSize: 16,
-                          color: Colors.grey,
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ],
@@ -114,7 +129,7 @@ class _LoginState extends State<Login> with SingleTickerProviderStateMixin {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Colors.green),
+          borderSide: const BorderSide(color: AppColors.primary),
         ),
       ),
       controller: _usernameCtrl,
@@ -137,7 +152,7 @@ class _LoginState extends State<Login> with SingleTickerProviderStateMixin {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Colors.green),
+          borderSide: const BorderSide(color: AppColors.primary),
         ),
       ),
       controller: _passwordCtrl,
@@ -178,7 +193,7 @@ class _LoginState extends State<Login> with SingleTickerProviderStateMixin {
                     Text("Login berhasil"),
                   ],
                 ),
-                backgroundColor: Colors.green,
+                backgroundColor: AppColors.success,
                 duration: Duration(seconds: 2),
                 behavior: SnackBarBehavior.floating,
                 shape: RoundedRectangleBorder(
@@ -202,7 +217,7 @@ class _LoginState extends State<Login> with SingleTickerProviderStateMixin {
                     Text("Username atau Password Tidak Valid"),
                   ],
                 ),
-                backgroundColor: Colors.red,
+                backgroundColor: AppColors.error,
                 duration: Duration(seconds: 3),
                 behavior: SnackBarBehavior.floating,
                 shape: RoundedRectangleBorder(
@@ -213,9 +228,9 @@ class _LoginState extends State<Login> with SingleTickerProviderStateMixin {
           }
         },
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.green,
+          backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
-          elevation: 2,
+          elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),

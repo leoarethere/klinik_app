@@ -4,6 +4,7 @@ import '../service/pegawai_service.dart';
 import '../service/poli_service.dart';
 import '../widget/sidebar.dart';
 import '../ui/widgets/animations.dart';
+import '../theme/app_theme.dart';
 
 class Beranda extends StatefulWidget {
   const Beranda({super.key});
@@ -38,15 +39,18 @@ class _BerandaState extends State<Beranda> with SingleTickerProviderStateMixin {
 
   Future<void> _loadStats() async {
     try {
-      final poliList = await PoliService().listData();
-      final pegawaiList = await PegawaiService().listData();
-      final pasienList = await PasienService().listData();
+      // Jalankan ketiga request secara paralel, bukan berurutan.
+      final results = await Future.wait<Object>([
+        PoliService().listData(),
+        PegawaiService().listData(),
+        PasienService().listData(),
+      ]);
 
       if (!mounted) return;
       setState(() {
-        _poliCount = poliList.length;
-        _pegawaiCount = pegawaiList.length;
-        _pasienCount = pasienList.length;
+        _poliCount = (results[0] as List).length;
+        _pegawaiCount = (results[1] as List).length;
+        _pasienCount = (results[2] as List).length;
         _loading = false;
       });
     } catch (e) {
@@ -72,8 +76,8 @@ class _BerandaState extends State<Beranda> with SingleTickerProviderStateMixin {
           child: Transform.translate(
             offset: Offset(0, 20 * (1 - _fadeAnimation.value)),
             child: Card(
-              elevation: 4,
-              shadowColor: color.withValues(alpha: 77),
+              elevation: 2,
+              shadowColor: color.withValues(alpha: 0.18),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -81,7 +85,10 @@ class _BerandaState extends State<Beranda> with SingleTickerProviderStateMixin {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(16),
                   gradient: LinearGradient(
-                    colors: [color.withValues(alpha: 26), Colors.white],
+                    colors: [
+                      color.withValues(alpha: 0.10),
+                      AppColors.surface,
+                    ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -94,7 +101,7 @@ class _BerandaState extends State<Beranda> with SingleTickerProviderStateMixin {
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: color.withValues(alpha: 51),
+                          color: color.withValues(alpha: 0.14),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Icon(icon, color: color, size: 32),
@@ -113,7 +120,7 @@ class _BerandaState extends State<Beranda> with SingleTickerProviderStateMixin {
                         title,
                         style: TextStyle(
                           fontSize: 14,
-                          color: Colors.grey[600],
+                          color: AppColors.textSecondary,
                           fontWeight: FontWeight.w500,
                         ),
                         textAlign: TextAlign.center,
@@ -133,23 +140,7 @@ class _BerandaState extends State<Beranda> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) {
     return Scaffold(
       drawer: const Sidebar(),
-      appBar: AppBar(
-        title: const Text(
-          "Beranda",
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        centerTitle: true,
-        elevation: 0,
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Colors.green, Colors.lightGreen],
-              begin: Alignment.topLeft,
-              end: Alignment.topRight,
-            ),
-          ),
-        ),
-      ),
+      appBar: const AppGradientAppBar("Beranda"),
       body: _loading
           ? const Center(
               child: Column(
@@ -173,30 +164,45 @@ class _BerandaState extends State<Beranda> with SingleTickerProviderStateMixin {
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
-                        color: Colors.green,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 8),
-                    Text(
+                    const Text(
                       "Selamat datang kembali di sistem manajemen klinik",
                       style: TextStyle(
                         fontSize: 16,
-                        color: Colors.grey[600],
+                        color: AppColors.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 24),
                     Row(
                       children: [
                         Expanded(
-                          child: _statCard("Poli", _poliCount, Icons.local_hospital, Colors.green),
+                          child: _statCard(
+                            "Poli",
+                            _poliCount,
+                            Icons.local_hospital,
+                            AppColors.poli,
+                          ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: _statCard("Pegawai", _pegawaiCount, Icons.people, Colors.green),
+                          child: _statCard(
+                            "Pegawai",
+                            _pegawaiCount,
+                            Icons.people,
+                            AppColors.pegawai,
+                          ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: _statCard("Pasien", _pasienCount, Icons.account_box, Colors.green),
+                          child: _statCard(
+                            "Pasien",
+                            _pasienCount,
+                            Icons.account_box,
+                            AppColors.pasien,
+                          ),
                         ),
                       ],
                     ),
@@ -214,7 +220,10 @@ class _BerandaState extends State<Beranda> with SingleTickerProviderStateMixin {
                             children: [
                               Row(
                                 children: [
-                                  const Icon(Icons.info_outline, color: Colors.green),
+                                  const Icon(
+                                    Icons.info_outline,
+                                    color: AppColors.primary,
+                                  ),
                                   const SizedBox(width: 12),
                                   const Text(
                                     "Tentang Aplikasi",
@@ -231,7 +240,7 @@ class _BerandaState extends State<Beranda> with SingleTickerProviderStateMixin {
                                 "Aplikasi ini memungkinkan Anda untuk mengelola data poli, pegawai, dan pasien dengan fitur CRUD lengkap.",
                                 style: TextStyle(
                                   fontSize: 14,
-                                  color: Colors.grey[700]!,
+                                  color: AppColors.textSecondary,
                                   height: 1.5,
                                 ),
                               ),

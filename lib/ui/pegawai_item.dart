@@ -2,24 +2,30 @@ import 'package:flutter/material.dart';
 import '../model/pegawai.dart';
 import 'pegawai_detail.dart';
 import '../ui/widgets/animations.dart';
+import '../theme/app_theme.dart';
 
 class PegawaiItem extends StatelessWidget {
   final Pegawai pegawai;
 
-  const PegawaiItem({super.key, required this.pegawai});
+  /// Dipanggil setelah kembali dari halaman detail supaya daftar bisa
+  /// memuat ulang jika data diubah atau dihapus.
+  final VoidCallback? onChanged;
+
+  const PegawaiItem({super.key, required this.pegawai, this.onChanged});
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        Navigator.push(
+      onTap: () async {
+        await Navigator.push(
           context,
           PageTransition.slideFromRight(PegawaiDetail(pegawai: pegawai)),
         );
+        onChanged?.call();
       },
       child: Card(
         elevation: 3,
-        shadowColor: Colors.green.withValues(alpha: 51),
+        shadowColor: AppColors.pegawai.withValues(alpha: 0.12),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
@@ -28,12 +34,12 @@ class PegawaiItem extends StatelessWidget {
           leading: Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: Colors.green.withValues(alpha: 26),
+              color: AppColors.pegawai.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(8),
             ),
             child: const Icon(
               Icons.person,
-              color: Colors.green,
+              color: AppColors.pegawai,
               size: 28,
             ),
           ),
@@ -47,7 +53,7 @@ class PegawaiItem extends StatelessWidget {
           subtitle: Text(
             "NIP: ${pegawai.nip}",
             style: TextStyle(
-              color: Colors.grey[600],
+              color: AppColors.textSecondary,
               fontSize: 14,
             ),
           ),

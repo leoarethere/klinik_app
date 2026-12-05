@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import '../model/pegawai.dart';
 import '../service/pegawai_service.dart';
-import 'pegawai_page.dart';
 import 'pegawai_update_form.dart';
 import '../ui/widgets/animations.dart';
+import '../theme/app_theme.dart';
 
 class PegawaiDetail extends StatefulWidget {
   final Pegawai pegawai;
@@ -15,156 +15,81 @@ class PegawaiDetail extends StatefulWidget {
 }
 
 class _PegawaiDetailState extends State<PegawaiDetail> {
-  Stream<Pegawai> getData() async* {
-    Pegawai data = await PegawaiService().getById(widget.pegawai.id.toString());
-    yield data;
+  late Pegawai _data;
+
+  @override
+  void initState() {
+    super.initState();
+    // Data sudah dikirim dari daftar, jadi tidak perlu GET ulang.
+    _data = widget.pegawai;
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          "Detail Pegawai",
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        centerTitle: true,
-        elevation: 0,
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Colors.green, Colors.lightGreen],
-              begin: Alignment.topLeft,
-              end: Alignment.topRight,
-            ),
-          ),
-        ),
-      ),
-      body: StreamBuilder<Pegawai>(
-        stream: getData(),
-        builder: (context, AsyncSnapshot<Pegawai> snapshot) {
-          if (snapshot.hasError) {
-            return _buildErrorState(snapshot.error.toString());
-          }
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+      appBar: const AppGradientAppBar("Detail Pegawai"),
+      body: FadeInContent(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: AppColors.pegawai.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: AppColors.pegawai.withValues(alpha: 0.16),
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    const Icon(
+                      Icons.person,
+                      size: 64,
+                      color: AppColors.pegawai,
+                    ),
+                    const SizedBox(height: 16),
+                    const Text(
+                      "Detail Pegawai",
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      "ID: ${_data.id ?? '-'}",
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+              _infoCard("NIP", _data.nip, Icons.badge),
+              const SizedBox(height: 12),
+              _infoCard("Nama", _data.nama, Icons.person_outline),
+              const SizedBox(height: 12),
+              _infoCard("Tanggal Lahir", _data.tanggalLahir, Icons.cake),
+              const SizedBox(height: 12),
+              _infoCard("Nomor Telepon", _data.nomorTelepon, Icons.phone),
+              const SizedBox(height: 12),
+              _infoCard("Email", _data.email, Icons.email),
+              const SizedBox(height: 24),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  CircularProgressIndicator(),
-                  SizedBox(height: 16),
-                  Text("Memuat detail..."),
+                  _tombolUbah(),
+                  _tombolHapus(),
                 ],
               ),
-            );
-          }
-          if (!snapshot.hasData &&
-              snapshot.connectionState == ConnectionState.done) {
-            return const Center(
-              child: Text('Data Tidak Ditemukan'),
-            );
-          }
-          final Pegawai dataPegawai = snapshot.data!;
-          return FadeInContent(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      color: Colors.green.withValues(alpha: 26),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Column(
-                      children: [
-                        const Icon(
-                          Icons.person,
-                          size: 64,
-                          color: Colors.green,
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          "Detail Pegawai",
-                          style: TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.green[700],
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          "ID: ${dataPegawai.id ?? '-'}",
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.grey[600],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  _infoCard("NIP", dataPegawai.nip, Icons.badge),
-                  const SizedBox(height: 12),
-                  _infoCard("Nama", dataPegawai.nama, Icons.person_outline),
-                  const SizedBox(height: 12),
-                  _infoCard("Tanggal Lahir", dataPegawai.tanggalLahir, Icons.cake),
-                  const SizedBox(height: 12),
-                  _infoCard("Nomor Telepon", dataPegawai.nomorTelepon, Icons.phone),
-                  const SizedBox(height: 12),
-                  _infoCard("Email", dataPegawai.email, Icons.email),
-                  const SizedBox(height: 24),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      _tombolUbah(dataPegawai),
-                      _tombolHapus(dataPegawai),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildErrorState(String error) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.error_outline, size: 64, color: Colors.red),
-          const SizedBox(height: 16),
-          Text(
-            "Terjadi Kesalahan",
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: Colors.red[700],
-            ),
+            ],
           ),
-          const SizedBox(height: 8),
-          Text(
-            error,
-            style: TextStyle(fontSize: 14, color: Colors.grey[600]),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 24),
-          ElevatedButton.icon(
-            onPressed: () => Navigator.pop(context),
-            icon: const Icon(Icons.arrow_back),
-            label: const Text("Kembali"),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.green,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -179,17 +104,17 @@ class _PegawaiDetailState extends State<PegawaiDetail> {
         leading: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.green.withValues(alpha: 26),
+            color: AppColors.pegawai.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Icon(icon, color: Colors.green, size: 24),
+          child: Icon(icon, color: AppColors.pegawai, size: 24),
         ),
         title: Text(
           label,
-          style: TextStyle(
+          style: const TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w500,
-            color: Colors.grey[600],
+            color: AppColors.textSecondary,
           ),
         ),
         subtitle: Text(
@@ -203,19 +128,23 @@ class _PegawaiDetailState extends State<PegawaiDetail> {
     );
   }
 
-  Widget _tombolUbah(Pegawai pegawai) {
+  Widget _tombolUbah() {
     return Expanded(
       child: SizedBox(
         height: 45,
         child: ElevatedButton(
-          onPressed: () {
-            Navigator.push(
+          onPressed: () async {
+            final updated = await Navigator.push<Pegawai>(
               context,
-              PageTransition.slideFromRight(PegawaiUpdateForm(pegawai: pegawai)),
+              PageTransition.slideFromRight<Pegawai>(
+                PegawaiUpdateForm(pegawai: _data),
+              ),
             );
+            if (!mounted || updated == null) return;
+            setState(() => _data = updated);
           },
           style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.green,
+            backgroundColor: AppColors.primary,
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -230,49 +159,14 @@ class _PegawaiDetailState extends State<PegawaiDetail> {
     );
   }
 
-  Widget _tombolHapus(Pegawai pegawai) {
+  Widget _tombolHapus() {
     return Expanded(
       child: SizedBox(
         height: 45,
         child: ElevatedButton(
-          onPressed: () {
-            AlertDialog alertDialog = AlertDialog(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              title: const Text("Konfirmasi Hapus"),
-              content: const Text("Yakin ingin menghapus data ini?"),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text("Tidak"),
-                ),
-                ElevatedButton(
-                  onPressed: () async {
-                    await PegawaiService().hapus(pegawai).then((value) {
-                      if (!mounted) return;
-                      Navigator.pop(context);
-                      Navigator.pushReplacement(
-                        context,
-                        PageTransition.slideFromRight(const PegawaiPage()),
-                      );
-                    });
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  child: const Text("YA"),
-                ),
-              ],
-            );
-            showDialog(context: context, builder: (context) => alertDialog);
-          },
+          onPressed: _confirmDelete,
           style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.red,
+            backgroundColor: AppColors.error,
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -286,5 +180,50 @@ class _PegawaiDetailState extends State<PegawaiDetail> {
       ),
     );
   }
-}
 
+  Future<void> _confirmDelete() async {
+    final shouldDelete = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        title: const Text("Konfirmasi Hapus"),
+        content: const Text("Yakin ingin menghapus data ini?"),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text("Tidak"),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.error,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            child: const Text("YA"),
+          ),
+        ],
+      ),
+    );
+
+    if (shouldDelete != true || !mounted) return;
+
+    try {
+      await PegawaiService().hapus(_data);
+      if (!mounted) return;
+      Navigator.pop(context);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Gagal menghapus data: $e"),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    }
+  }
+}

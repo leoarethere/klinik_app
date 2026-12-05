@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import '../model/pasien.dart';
 import '../service/pasien_service.dart';
-import 'pasien_detail.dart';
 import '../ui/widgets/animations.dart';
+import '../theme/app_theme.dart';
 
 class PasienUpdateForm extends StatefulWidget {
   final Pasien pasien;
@@ -36,46 +36,22 @@ class _PasienUpdateFormState extends State<PasienUpdateForm> {
     }
   }
 
-  Future<Pasien> getData() async {
-    Pasien data = await PasienService().getById(widget.pasien.id.toString());
-    if (mounted) {
-      setState(() {
-        _nomorRmCtrl.text = data.nomorRm;
-        _namaCtrl.text = data.nama;
-        _tglLahirCtrl.text = data.tanggalLahir;
-        _teleponCtrl.text = data.nomorTelepon;
-        _alamatCtrl.text = data.alamat;
-      });
-    }
-    return data;
-  }
-
   @override
   void initState() {
     super.initState();
-    getData();
+    // Isi form langsung dari data yang sudah ada (tanpa request GET ulang).
+    final data = widget.pasien;
+    _nomorRmCtrl.text = data.nomorRm;
+    _namaCtrl.text = data.nama;
+    _tglLahirCtrl.text = data.tanggalLahir;
+    _teleponCtrl.text = data.nomorTelepon;
+    _alamatCtrl.text = data.alamat;
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          "Ubah Pasien",
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        centerTitle: true,
-        elevation: 0,
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Colors.green, Colors.teal],
-              begin: Alignment.topLeft,
-              end: Alignment.topRight,
-            ),
-          ),
-        ),
-      ),
+      appBar: const AppGradientAppBar("Ubah Pasien"),
       body: FadeInContent(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -87,24 +63,24 @@ class _PasienUpdateFormState extends State<PasienUpdateForm> {
                 const Icon(
                   Icons.edit,
                   size: 64,
-                  color: Colors.green,
+                  color: AppColors.pasien,
                 ),
                 const SizedBox(height: 24),
-                Text(
+                const Text(
                   "Ubah Data Pasien",
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
-                    color: Colors.green[700],
+                    color: AppColors.textPrimary,
                   ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 8),
-                Text(
+                const Text(
                   "Perbarui data pasien berikut",
                   style: TextStyle(
                     fontSize: 14,
-                    color: Colors.grey[600],
+                    color: AppColors.textSecondary,
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -134,10 +110,10 @@ class _PasienUpdateFormState extends State<PasienUpdateForm> {
       children: [
         Text(
           label,
-          style: TextStyle(
+          style: const TextStyle(
             fontSize: 14,
-            fontWeight: FontWeight.w500,
-            color: Colors.green[700],
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 8),
@@ -149,10 +125,10 @@ class _PasienUpdateFormState extends State<PasienUpdateForm> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Colors.green),
+              borderSide: const BorderSide(color: AppColors.primary),
             ),
             filled: true,
-            fillColor: Colors.grey[50],
+            fillColor: AppColors.surface,
           ),
           controller: ctrl,
           keyboardType: keyboard,
@@ -177,8 +153,8 @@ class _PasienUpdateFormState extends State<PasienUpdateForm> {
           "Tanggal Lahir",
           style: TextStyle(
             fontSize: 14,
-            fontWeight: FontWeight.w500,
-            color: Colors.green,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 8),
@@ -190,10 +166,10 @@ class _PasienUpdateFormState extends State<PasienUpdateForm> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Colors.green),
+              borderSide: const BorderSide(color: AppColors.primary),
             ),
             filled: true,
-            fillColor: Colors.grey[50],
+            fillColor: AppColors.surface,
           ),
           controller: _tglLahirCtrl,
           readOnly: true,
@@ -227,7 +203,8 @@ class _PasienUpdateFormState extends State<PasienUpdateForm> {
             alamat: _alamatCtrl.text,
           );
           String id = widget.pasien.id.toString();
-          await PasienService().ubah(pasien, id).then((value) {
+          try {
+            final value = await PasienService().ubah(pasien, id);
             if (!mounted) return;
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
@@ -238,7 +215,7 @@ class _PasienUpdateFormState extends State<PasienUpdateForm> {
                     Text("Pasien berhasil diubah"),
                   ],
                 ),
-                backgroundColor: Colors.green,
+                backgroundColor: AppColors.success,
                 duration: Duration(seconds: 2),
                 behavior: SnackBarBehavior.floating,
                 shape: RoundedRectangleBorder(
@@ -246,17 +223,22 @@ class _PasienUpdateFormState extends State<PasienUpdateForm> {
                 ),
               ),
             );
-            Navigator.pop(context);
-            Navigator.pushReplacement(
-              context,
-              PageTransition.slideFromRight(PasienDetail(pasien: value)),
+            // Kembalikan data terbaru ke halaman detail.
+            Navigator.pop(context, value);
+          } catch (e) {
+            if (!mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text("Gagal mengubah data: $e"),
+                backgroundColor: AppColors.error,
+              ),
             );
-          });
+          }
         },
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.green,
+          backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
-          elevation: 2,
+          elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),

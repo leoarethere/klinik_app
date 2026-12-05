@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import '../model/poli.dart';
 import '../service/poli_service.dart';
-import 'poli_detail.dart';
 import '../ui/widgets/animations.dart';
+import '../theme/app_theme.dart';
 
 class PoliUpdateForm extends StatefulWidget {
   final Poli poli;
@@ -17,42 +17,17 @@ class _PoliUpdateFormState extends State<PoliUpdateForm> {
   final _formKey = GlobalKey<FormState>();
   final _namaPoliCtrl = TextEditingController();
 
-  Future<Poli> getData() async {
-    Poli data = await PoliService().getById(widget.poli.id.toString());
-    if (mounted) {
-      setState(() {
-        _namaPoliCtrl.text = data.namaPoli;
-      });
-    }
-    return data;
-  }
-
   @override
   void initState() {
     super.initState();
-    getData();
+    // Isi form langsung dari data yang sudah ada (tanpa request GET ulang).
+    _namaPoliCtrl.text = widget.poli.namaPoli;
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          "Ubah Poli",
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        centerTitle: true,
-        elevation: 0,
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Colors.green, Colors.lightGreen],
-              begin: Alignment.topLeft,
-              end: Alignment.topRight,
-            ),
-          ),
-        ),
-      ),
+      appBar: const AppGradientAppBar("Ubah Poli"),
       body: FadeInContent(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -64,24 +39,24 @@ class _PoliUpdateFormState extends State<PoliUpdateForm> {
                 const Icon(
                   Icons.edit,
                   size: 64,
-                  color: Colors.green,
+                  color: AppColors.poli,
                 ),
                 const SizedBox(height: 24),
-                Text(
+                const Text(
                   "Ubah Data Poli",
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
-                    color: Colors.green[700],
+                    color: AppColors.textPrimary,
                   ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 8),
-                Text(
+                const Text(
                   "Perbarui data poli berikut",
                   style: TextStyle(
                     fontSize: 14,
-                    color: Colors.grey[600],
+                    color: AppColors.textSecondary,
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -105,8 +80,8 @@ class _PoliUpdateFormState extends State<PoliUpdateForm> {
           "Nama Poli",
           style: TextStyle(
             fontSize: 14,
-            fontWeight: FontWeight.w500,
-            color: Colors.green,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 8),
@@ -118,10 +93,10 @@ class _PoliUpdateFormState extends State<PoliUpdateForm> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Colors.green),
+              borderSide: const BorderSide(color: AppColors.primary),
             ),
             filled: true,
-            fillColor: Colors.grey[50],
+            fillColor: AppColors.surface,
           ),
           controller: _namaPoliCtrl,
           validator: (value) {
@@ -147,7 +122,8 @@ class _PoliUpdateFormState extends State<PoliUpdateForm> {
 
           Poli poli = Poli(namaPoli: _namaPoliCtrl.text);
           String id = widget.poli.id.toString();
-          await PoliService().ubah(poli, id).then((value) {
+          try {
+            final value = await PoliService().ubah(poli, id);
             if (!mounted) return;
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
@@ -158,7 +134,7 @@ class _PoliUpdateFormState extends State<PoliUpdateForm> {
                     Text("Poli berhasil diubah"),
                   ],
                 ),
-                backgroundColor: Colors.green,
+                backgroundColor: AppColors.success,
                 duration: Duration(seconds: 2),
                 behavior: SnackBarBehavior.floating,
                 shape: RoundedRectangleBorder(
@@ -166,17 +142,22 @@ class _PoliUpdateFormState extends State<PoliUpdateForm> {
                 ),
               ),
             );
-            Navigator.pop(context);
-            Navigator.pushReplacement(
-              context,
-              PageTransition.slideFromRight(PoliDetail(poli: value)),
+            // Kembalikan data terbaru ke halaman detail.
+            Navigator.pop(context, value);
+          } catch (e) {
+            if (!mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text("Gagal mengubah data: $e"),
+                backgroundColor: AppColors.error,
+              ),
             );
-          });
+          }
         },
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.green,
+          backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
-          elevation: 2,
+          elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),

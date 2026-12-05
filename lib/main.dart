@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'helpers/user_info.dart';
+import 'theme/app_theme.dart';
 import 'ui/beranda.dart';
 import 'ui/login.dart';
 
@@ -19,14 +20,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: "Klinik APP",
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Colors.green,
-          foregroundColor: Colors.white,
-          elevation: 0,
-        ),
-        primarySwatch: Colors.green,
-      ),
+      theme: AppTheme.light,
       home: token == null ? const Login() : const Beranda(),
     );
   }

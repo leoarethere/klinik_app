@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import '../model/pegawai.dart';
 import '../service/pegawai_service.dart';
-import 'pegawai_detail.dart';
 import '../ui/widgets/animations.dart';
+import '../theme/app_theme.dart';
 
 class PegawaiUpdateForm extends StatefulWidget {
   final Pegawai pegawai;
@@ -37,48 +37,23 @@ class _PegawaiUpdateFormState extends State<PegawaiUpdateForm> {
     }
   }
 
-  Future<Pegawai> getData() async {
-    Pegawai data =
-        await PegawaiService().getById(widget.pegawai.id.toString());
-    if (mounted) {
-      setState(() {
-        _nipCtrl.text = data.nip;
-        _namaCtrl.text = data.nama;
-        _tglLahirCtrl.text = data.tanggalLahir;
-        _teleponCtrl.text = data.nomorTelepon;
-        _emailCtrl.text = data.email;
-        _passwordCtrl.text = data.password;
-      });
-    }
-    return data;
-  }
-
   @override
   void initState() {
     super.initState();
-    getData();
+    // Isi form langsung dari data yang sudah ada (tanpa request GET ulang).
+    final data = widget.pegawai;
+    _nipCtrl.text = data.nip;
+    _namaCtrl.text = data.nama;
+    _tglLahirCtrl.text = data.tanggalLahir;
+    _teleponCtrl.text = data.nomorTelepon;
+    _emailCtrl.text = data.email;
+    _passwordCtrl.text = data.password;
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          "Ubah Pegawai",
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        centerTitle: true,
-        elevation: 0,
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Colors.green, Colors.lightGreen],
-              begin: Alignment.topLeft,
-              end: Alignment.topRight,
-            ),
-          ),
-        ),
-      ),
+      appBar: const AppGradientAppBar("Ubah Pegawai"),
       body: FadeInContent(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -90,24 +65,24 @@ class _PegawaiUpdateFormState extends State<PegawaiUpdateForm> {
                 const Icon(
                   Icons.edit,
                   size: 64,
-                  color: Colors.green,
+                  color: AppColors.pegawai,
                 ),
                 const SizedBox(height: 24),
-                Text(
+                const Text(
                   "Ubah Data Pegawai",
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
-                    color: Colors.green[700],
+                    color: AppColors.textPrimary,
                   ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 8),
-                Text(
+                const Text(
                   "Perbarui data pegawai berikut",
                   style: TextStyle(
                     fontSize: 14,
-                    color: Colors.grey[600],
+                    color: AppColors.textSecondary,
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -139,10 +114,10 @@ class _PegawaiUpdateFormState extends State<PegawaiUpdateForm> {
       children: [
         Text(
           label,
-          style: TextStyle(
+          style: const TextStyle(
             fontSize: 14,
-            fontWeight: FontWeight.w500,
-            color: Colors.green[700],
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 8),
@@ -154,10 +129,10 @@ class _PegawaiUpdateFormState extends State<PegawaiUpdateForm> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Colors.green),
+              borderSide: const BorderSide(color: AppColors.primary),
             ),
             filled: true,
-            fillColor: Colors.grey[50],
+            fillColor: AppColors.surface,
           ),
           controller: ctrl,
           keyboardType: keyboard,
@@ -181,8 +156,8 @@ class _PegawaiUpdateFormState extends State<PegawaiUpdateForm> {
           "Tanggal Lahir",
           style: TextStyle(
             fontSize: 14,
-            fontWeight: FontWeight.w500,
-            color: Colors.green,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 8),
@@ -194,10 +169,10 @@ class _PegawaiUpdateFormState extends State<PegawaiUpdateForm> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Colors.green),
+              borderSide: const BorderSide(color: AppColors.primary),
             ),
             filled: true,
-            fillColor: Colors.grey[50],
+            fillColor: AppColors.surface,
           ),
           controller: _tglLahirCtrl,
           readOnly: true,
@@ -232,7 +207,8 @@ class _PegawaiUpdateFormState extends State<PegawaiUpdateForm> {
             password: _passwordCtrl.text,
           );
           String id = widget.pegawai.id.toString();
-          await PegawaiService().ubah(pegawai, id).then((value) {
+          try {
+            final value = await PegawaiService().ubah(pegawai, id);
             if (!mounted) return;
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
@@ -243,7 +219,7 @@ class _PegawaiUpdateFormState extends State<PegawaiUpdateForm> {
                     Text("Pegawai berhasil diubah"),
                   ],
                 ),
-                backgroundColor: Colors.green,
+                backgroundColor: AppColors.success,
                 duration: Duration(seconds: 2),
                 behavior: SnackBarBehavior.floating,
                 shape: RoundedRectangleBorder(
@@ -251,17 +227,22 @@ class _PegawaiUpdateFormState extends State<PegawaiUpdateForm> {
                 ),
               ),
             );
-            Navigator.pop(context);
-            Navigator.pushReplacement(
-              context,
-              PageTransition.slideFromRight(PegawaiDetail(pegawai: value)),
+            // Kembalikan data terbaru ke halaman detail.
+            Navigator.pop(context, value);
+          } catch (e) {
+            if (!mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text("Gagal mengubah data: $e"),
+                backgroundColor: AppColors.error,
+              ),
             );
-          });
+          }
         },
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.green,
+          backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
-          elevation: 2,
+          elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),

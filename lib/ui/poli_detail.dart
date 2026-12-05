@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import '../model/poli.dart';
 import '../service/poli_service.dart';
-import 'poli_page.dart';
 import 'poli_update_form.dart';
 import '../ui/widgets/animations.dart';
+import '../theme/app_theme.dart';
 
 class PoliDetail extends StatefulWidget {
   final Poli poli;
@@ -15,148 +15,73 @@ class PoliDetail extends StatefulWidget {
 }
 
 class _PoliDetailState extends State<PoliDetail> {
-  Stream<Poli> getData() async* {
-    Poli data = await PoliService().getById(widget.poli.id.toString());
-    yield data;
+  late Poli _data;
+
+  @override
+  void initState() {
+    super.initState();
+    // Data sudah dikirim dari daftar, jadi tidak perlu GET ulang.
+    _data = widget.poli;
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          "Detail Poli",
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        centerTitle: true,
-        elevation: 0,
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Colors.green, Colors.lightGreen],
-              begin: Alignment.topLeft,
-              end: Alignment.topRight,
-            ),
-          ),
-        ),
-      ),
-      body: StreamBuilder<Poli>(
-        stream: getData(),
-        builder: (context, AsyncSnapshot<Poli> snapshot) {
-          if (snapshot.hasError) {
-            return _buildErrorState(snapshot.error.toString());
-          }
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+      appBar: const AppGradientAppBar("Detail Poli"),
+      body: FadeInContent(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: AppColors.poli.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: AppColors.poli.withValues(alpha: 0.16),
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    const Icon(
+                      Icons.local_hospital,
+                      size: 64,
+                      color: AppColors.poli,
+                    ),
+                    const SizedBox(height: 16),
+                    const Text(
+                      "Detail Poli",
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      "ID: ${_data.id ?? '-'}",
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+              _infoCard("Nama Poli", _data.namaPoli, Icons.label),
+              const SizedBox(height: 20),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  CircularProgressIndicator(),
-                  SizedBox(height: 16),
-                  Text("Memuat detail..."),
+                  _tombolUbah(),
+                  _tombolHapus(),
                 ],
               ),
-            );
-          }
-          if (!snapshot.hasData &&
-              snapshot.connectionState == ConnectionState.done) {
-            return const Center(
-              child: Text('Data Tidak Ditemukan'),
-            );
-          }
-          final Poli dataPoli = snapshot.data!;
-          return FadeInContent(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      color: Colors.green.withValues(alpha: 26),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Column(
-                      children: [
-                        const Icon(
-                          Icons.local_hospital,
-                          size: 64,
-                          color: Colors.green,
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          "Detail Poli",
-                          style: TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.green[700],
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          "ID: ${dataPoli.id ?? '-'}",
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.grey[600],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  _infoCard("Nama Poli", dataPoli.namaPoli, Icons.label),
-                  const SizedBox(height: 20),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      _tombolUbah(dataPoli),
-                      _tombolHapus(dataPoli),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildErrorState(String error) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.error_outline, size: 64, color: Colors.red),
-          const SizedBox(height: 16),
-          Text(
-            "Terjadi Kesalahan",
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: Colors.red[700],
-            ),
+            ],
           ),
-          const SizedBox(height: 8),
-          Text(
-            error,
-            style: TextStyle(fontSize: 14, color: Colors.grey[600]),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 24),
-          ElevatedButton.icon(
-            onPressed: () => Navigator.pop(context),
-            icon: const Icon(Icons.arrow_back),
-            label: const Text("Kembali"),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.green,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -171,17 +96,17 @@ class _PoliDetailState extends State<PoliDetail> {
         leading: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.green.withValues(alpha: 26),
+            color: AppColors.poli.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Icon(icon, color: Colors.green, size: 24),
+          child: Icon(icon, color: AppColors.poli, size: 24),
         ),
         title: Text(
           label,
-          style: TextStyle(
+          style: const TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w500,
-            color: Colors.grey[600],
+            color: AppColors.textSecondary,
           ),
         ),
         subtitle: Text(
@@ -195,19 +120,23 @@ class _PoliDetailState extends State<PoliDetail> {
     );
   }
 
-  Widget _tombolUbah(Poli poli) {
+  Widget _tombolUbah() {
     return Expanded(
       child: SizedBox(
         height: 45,
         child: ElevatedButton(
-          onPressed: () {
-            Navigator.push(
+          onPressed: () async {
+            final updated = await Navigator.push<Poli>(
               context,
-              PageTransition.slideFromRight(PoliUpdateForm(poli: poli)),
+              PageTransition.slideFromRight<Poli>(
+                PoliUpdateForm(poli: _data),
+              ),
             );
+            if (!mounted || updated == null) return;
+            setState(() => _data = updated);
           },
           style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.green,
+            backgroundColor: AppColors.primary,
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -222,49 +151,14 @@ class _PoliDetailState extends State<PoliDetail> {
     );
   }
 
-  Widget _tombolHapus(Poli poli) {
+  Widget _tombolHapus() {
     return Expanded(
       child: SizedBox(
         height: 45,
         child: ElevatedButton(
-          onPressed: () {
-            AlertDialog alertDialog = AlertDialog(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              title: const Text("Konfirmasi Hapus"),
-              content: const Text("Yakin ingin menghapus data ini?"),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text("Tidak"),
-                ),
-                ElevatedButton(
-                  onPressed: () async {
-                    await PoliService().hapus(poli).then((value) {
-                      if (!mounted) return;
-                      Navigator.pop(context);
-                      Navigator.pushReplacement(
-                        context,
-                        PageTransition.slideFromRight(const PoliPage()),
-                      );
-                    });
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  child: const Text("YA"),
-                ),
-              ],
-            );
-            showDialog(context: context, builder: (context) => alertDialog);
-          },
+          onPressed: _confirmDelete,
           style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.red,
+            backgroundColor: AppColors.error,
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -278,5 +172,50 @@ class _PoliDetailState extends State<PoliDetail> {
       ),
     );
   }
-}
 
+  Future<void> _confirmDelete() async {
+    final shouldDelete = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        title: const Text("Konfirmasi Hapus"),
+        content: const Text("Yakin ingin menghapus data ini?"),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text("Tidak"),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.error,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            child: const Text("YA"),
+          ),
+        ],
+      ),
+    );
+
+    if (shouldDelete != true || !mounted) return;
+
+    try {
+      await PoliService().hapus(_data);
+      if (!mounted) return;
+      Navigator.pop(context);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Gagal menghapus data: $e"),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    }
+  }
+}

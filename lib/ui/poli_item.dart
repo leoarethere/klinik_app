@@ -2,24 +2,30 @@ import 'package:flutter/material.dart';
 import '../model/poli.dart';
 import 'poli_detail.dart';
 import '../ui/widgets/animations.dart';
+import '../theme/app_theme.dart';
 
 class PoliItem extends StatelessWidget {
   final Poli poli;
 
-  const PoliItem({super.key, required this.poli});
+  /// Dipanggil setelah kembali dari halaman detail supaya daftar bisa
+  /// memuat ulang jika data diubah atau dihapus.
+  final VoidCallback? onChanged;
+
+  const PoliItem({super.key, required this.poli, this.onChanged});
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        Navigator.push(
+      onTap: () async {
+        await Navigator.push(
           context,
           PageTransition.slideFromRight(PoliDetail(poli: poli)),
         );
+        onChanged?.call();
       },
       child: Card(
         elevation: 3,
-        shadowColor: Colors.green.withValues(alpha: 51),
+        shadowColor: AppColors.poli.withValues(alpha: 0.12),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
@@ -28,12 +34,12 @@ class PoliItem extends StatelessWidget {
           leading: Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: Colors.green.withValues(alpha: 26),
+              color: AppColors.poli.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(8),
             ),
             child: const Icon(
               Icons.local_hospital,
-              color: Colors.green,
+              color: AppColors.poli,
               size: 28,
             ),
           ),
@@ -47,7 +53,7 @@ class PoliItem extends StatelessWidget {
           subtitle: Text(
             "ID: ${poli.id ?? '-'}",
             style: TextStyle(
-              color: Colors.grey[600],
+              color: AppColors.textSecondary,
               fontSize: 14,
             ),
           ),

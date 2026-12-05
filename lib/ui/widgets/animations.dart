@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../theme/app_theme.dart';
 
 /// Durasi standar animasi di seluruh aplikasi
 const Duration kAnimDuration = Duration(milliseconds: 300);
@@ -70,13 +71,13 @@ class ShimmerPlaceholder extends StatelessWidget {
       height: height,
       width: width,
       decoration: BoxDecoration(
-        color: Colors.grey[200],
+        color: AppColors.border,
         borderRadius: borderRadius,
       ),
       child: const Center(
         child: CircularProgressIndicator(
           strokeWidth: 2,
-          valueColor: AlwaysStoppedAnimation(Colors.green),
+          valueColor: AlwaysStoppedAnimation(AppColors.primary),
         ),
       ),
     );

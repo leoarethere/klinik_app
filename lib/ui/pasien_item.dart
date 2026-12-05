@@ -2,24 +2,30 @@ import 'package:flutter/material.dart';
 import '../model/pasien.dart';
 import 'pasien_detail.dart';
 import '../ui/widgets/animations.dart';
+import '../theme/app_theme.dart';
 
 class PasienItem extends StatelessWidget {
   final Pasien pasien;
 
-  const PasienItem({super.key, required this.pasien});
+  /// Dipanggil setelah kembali dari halaman detail supaya daftar bisa
+  /// memuat ulang jika data diubah atau dihapus.
+  final VoidCallback? onChanged;
+
+  const PasienItem({super.key, required this.pasien, this.onChanged});
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        Navigator.push(
+      onTap: () async {
+        await Navigator.push(
           context,
           PageTransition.slideFromRight(PasienDetail(pasien: pasien)),
         );
+        onChanged?.call();
       },
       child: Card(
         elevation: 3,
-        shadowColor: Colors.green.withValues(alpha: 51),
+        shadowColor: AppColors.pasien.withValues(alpha: 0.12),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
@@ -28,12 +34,12 @@ class PasienItem extends StatelessWidget {
           leading: Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: Colors.green.withValues(alpha: 26),
+              color: AppColors.pasien.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(8),
             ),
             child: const Icon(
               Icons.person,
-              color: Colors.green,
+              color: AppColors.pasien,
               size: 28,
             ),
           ),
@@ -47,7 +53,7 @@ class PasienItem extends StatelessWidget {
           subtitle: Text(
             "RM: ${pasien.nomorRm}",
             style: TextStyle(
-              color: Colors.grey[600],
+              color: AppColors.textSecondary,
               fontSize: 14,
             ),
           ),

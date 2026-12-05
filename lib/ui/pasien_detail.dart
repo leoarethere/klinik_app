@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import '../model/pasien.dart';
 import '../service/pasien_service.dart';
-import 'pasien_page.dart';
 import 'pasien_update_form.dart';
 import '../ui/widgets/animations.dart';
+import '../theme/app_theme.dart';
 
 class PasienDetail extends StatefulWidget {
   final Pasien pasien;
@@ -15,156 +15,81 @@ class PasienDetail extends StatefulWidget {
 }
 
 class _PasienDetailState extends State<PasienDetail> {
-  Stream<Pasien> getData() async* {
-    Pasien data = await PasienService().getById(widget.pasien.id.toString());
-    yield data;
+  late Pasien _data;
+
+  @override
+  void initState() {
+    super.initState();
+    // Data lengkap sudah dikirim dari daftar, jadi tidak perlu GET ulang.
+    _data = widget.pasien;
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          "Detail Pasien",
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        centerTitle: true,
-        elevation: 0,
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Colors.green, Colors.teal],
-              begin: Alignment.topLeft,
-              end: Alignment.topRight,
-            ),
-          ),
-        ),
-      ),
-      body: StreamBuilder<Pasien>(
-        stream: getData(),
-        builder: (context, AsyncSnapshot<Pasien> snapshot) {
-          if (snapshot.hasError) {
-            return _buildErrorState(snapshot.error.toString());
-          }
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+      appBar: const AppGradientAppBar("Detail Pasien"),
+      body: FadeInContent(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: AppColors.pasien.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: AppColors.pasien.withValues(alpha: 0.16),
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    const Icon(
+                      Icons.person,
+                      size: 64,
+                      color: AppColors.pasien,
+                    ),
+                    const SizedBox(height: 16),
+                    const Text(
+                      "Detail Pasien",
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      "ID: ${_data.id ?? '-'}",
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+              _infoCard("Nomor RM", _data.nomorRm, Icons.badge),
+              const SizedBox(height: 12),
+              _infoCard("Nama", _data.nama, Icons.person_outline),
+              const SizedBox(height: 12),
+              _infoCard("Tanggal Lahir", _data.tanggalLahir, Icons.cake),
+              const SizedBox(height: 12),
+              _infoCard("Nomor Telepon", _data.nomorTelepon, Icons.phone),
+              const SizedBox(height: 12),
+              _infoCard("Alamat", _data.alamat, Icons.location_on),
+              const SizedBox(height: 24),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  CircularProgressIndicator(),
-                  SizedBox(height: 16),
-                  Text("Memuat detail..."),
+                  _tombolUbah(),
+                  _tombolHapus(),
                 ],
               ),
-            );
-          }
-          if (!snapshot.hasData &&
-              snapshot.connectionState == ConnectionState.done) {
-            return const Center(
-              child: Text('Data Tidak Ditemukan'),
-            );
-          }
-          final Pasien dataPasien = snapshot.data!;
-          return FadeInContent(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      color: Colors.green.withValues(alpha: 26),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Column(
-                      children: [
-                        const Icon(
-                          Icons.person,
-                          size: 64,
-                          color: Colors.green,
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          "Detail Pasien",
-                          style: TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.green[700],
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          "ID: ${dataPasien.id ?? '-'}",
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.grey[600],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  _infoCard("Nomor RM", dataPasien.nomorRm, Icons.badge),
-                  const SizedBox(height: 12),
-                  _infoCard("Nama", dataPasien.nama, Icons.person_outline),
-                  const SizedBox(height: 12),
-                  _infoCard("Tanggal Lahir", dataPasien.tanggalLahir, Icons.cake),
-                  const SizedBox(height: 12),
-                  _infoCard("Nomor Telepon", dataPasien.nomorTelepon, Icons.phone),
-                  const SizedBox(height: 12),
-                  _infoCard("Alamat", dataPasien.alamat, Icons.location_on),
-                  const SizedBox(height: 24),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      _tombolUbah(dataPasien),
-                      _tombolHapus(dataPasien),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildErrorState(String error) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.error_outline, size: 64, color: Colors.red),
-          const SizedBox(height: 16),
-          Text(
-            "Terjadi Kesalahan",
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: Colors.red[700],
-            ),
+            ],
           ),
-          const SizedBox(height: 8),
-          Text(
-            error,
-            style: TextStyle(fontSize: 14, color: Colors.grey[600]),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 24),
-          ElevatedButton.icon(
-            onPressed: () => Navigator.pop(context),
-            icon: const Icon(Icons.arrow_back),
-            label: const Text("Kembali"),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.green,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -179,17 +104,17 @@ class _PasienDetailState extends State<PasienDetail> {
         leading: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.green.withValues(alpha: 26),
+            color: AppColors.pasien.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Icon(icon, color: Colors.green, size: 24),
+          child: Icon(icon, color: AppColors.pasien, size: 24),
         ),
         title: Text(
           label,
-          style: TextStyle(
+          style: const TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w500,
-            color: Colors.grey[600],
+            color: AppColors.textSecondary,
           ),
         ),
         subtitle: Text(
@@ -203,19 +128,23 @@ class _PasienDetailState extends State<PasienDetail> {
     );
   }
 
-  Widget _tombolUbah(Pasien pasien) {
+  Widget _tombolUbah() {
     return Expanded(
       child: SizedBox(
         height: 45,
         child: ElevatedButton(
-          onPressed: () {
-            Navigator.push(
+          onPressed: () async {
+            final updated = await Navigator.push<Pasien>(
               context,
-              PageTransition.slideFromRight(PasienUpdateForm(pasien: pasien)),
+              PageTransition.slideFromRight<Pasien>(
+                PasienUpdateForm(pasien: _data),
+              ),
             );
+            if (!mounted || updated == null) return;
+            setState(() => _data = updated);
           },
           style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.green,
+            backgroundColor: AppColors.primary,
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -230,49 +159,14 @@ class _PasienDetailState extends State<PasienDetail> {
     );
   }
 
-  Widget _tombolHapus(Pasien pasien) {
+  Widget _tombolHapus() {
     return Expanded(
       child: SizedBox(
         height: 45,
         child: ElevatedButton(
-          onPressed: () {
-            AlertDialog alertDialog = AlertDialog(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              title: const Text("Konfirmasi Hapus"),
-              content: const Text("Yakin ingin menghapus data ini?"),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text("Tidak"),
-                ),
-                ElevatedButton(
-                  onPressed: () async {
-                    await PasienService().hapus(pasien).then((value) {
-                      if (!mounted) return;
-                      Navigator.pop(context);
-                      Navigator.pushReplacement(
-                        context,
-                        PageTransition.slideFromRight(const PasienPage()),
-                      );
-                    });
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  child: const Text("YA"),
-                ),
-              ],
-            );
-            showDialog(context: context, builder: (context) => alertDialog);
-          },
+          onPressed: _confirmDelete,
           style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.red,
+            backgroundColor: AppColors.error,
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -286,6 +180,51 @@ class _PasienDetailState extends State<PasienDetail> {
       ),
     );
   }
+
+  Future<void> _confirmDelete() async {
+    final shouldDelete = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        title: const Text("Konfirmasi Hapus"),
+        content: const Text("Yakin ingin menghapus data ini?"),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text("Tidak"),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.error,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            child: const Text("YA"),
+          ),
+        ],
+      ),
+    );
+
+    if (shouldDelete != true || !mounted) return;
+
+    try {
+      await PasienService().hapus(_data);
+      if (!mounted) return;
+      // Kembali ke daftar; daftar akan memuat ulang lewat onChanged.
+      Navigator.pop(context);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Gagal menghapus data: $e"),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    }
+  }
 }
-
-

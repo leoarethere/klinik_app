@@ -5,6 +5,7 @@ import '../widget/sidebar.dart';
 import 'pasien_item.dart';
 import 'pasien_form.dart';
 import '../ui/widgets/animations.dart';
+import '../theme/app_theme.dart';
 
 class PasienPage extends StatefulWidget {
   const PasienPage({super.key});
@@ -14,82 +15,115 @@ class PasienPage extends StatefulWidget {
 }
 
 class _PasienPageState extends State<PasienPage> {
-  Stream<List<Pasien>> getList() async* {
-    List<Pasien> data = await PasienService().listData();
-    yield data;
+  final List<Pasien> _items = [];
+  bool _loading = true;
+  Object? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
   }
 
-  Future<void> _refresh() async {
-    setState(() {});
+  /// Memuat data sekali, lalu hanya dipanggil ulang saat ada perubahan data
+  /// (tambah/ubah/hapus) atau saat pengguna menarik untuk refresh.
+  Future<void> _load({bool showLoading = true}) async {
+    if (showLoading) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
+    try {
+      final data = await PasienService().listData();
+      if (!mounted) return;
+      setState(() {
+        _items
+          ..clear()
+          ..addAll(data);
+        _loading = false;
+        _error = null;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      // Jangan hilangkan daftar yang sudah tampil hanya karena refresh gagal.
+      if (_items.isEmpty) {
+        setState(() {
+          _error = e;
+          _loading = false;
+        });
+      } else {
+        setState(() => _loading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Gagal memperbarui data: $e"),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _refresh() => _load(showLoading: false);
+
+  Future<void> _openForm() async {
+    final created = await Navigator.push<Pasien>(
+      context,
+      PageTransition.slideFromRight<Pasien>(const PasienForm()),
+    );
+    if (!mounted || created == null) return;
+    // Optimistic update: data yang baru dibuat langsung tampil tanpa
+    // menunggu request GET tambahan.
+    setState(() => _items.insert(0, created));
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       drawer: const Sidebar(),
-      appBar: AppBar(
-        title: const Text(
-          "Data Pasien",
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        centerTitle: true,
-        elevation: 0,
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Colors.green, Colors.teal],
-              begin: Alignment.topLeft,
-              end: Alignment.topRight,
-            ),
-          ),
-        ),
-      ),
+      appBar: const AppGradientAppBar("Data Pasien"),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Navigator.push(
-            context,
-            PageTransition.slideFromRight(const PasienForm()),
-          );
-        },
-        backgroundColor: Colors.green,
+        onPressed: _openForm,
+        backgroundColor: AppColors.pasien,
         child: const Icon(Icons.add, color: Colors.white),
       ),
-      body: RefreshIndicator(
-        onRefresh: _refresh,
-        child: StreamBuilder<List<Pasien>>(
-          stream: getList(),
-          builder: (context, AsyncSnapshot<List<Pasien>> snapshot) {
-            if (snapshot.hasError) {
-              return _buildErrorState(snapshot.error.toString());
-            }
-            if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    CircularProgressIndicator(),
-                    SizedBox(height: 16),
-                    Text("Memuat data..."),
-                  ],
-                ),
-              );
-            }
-            if (!snapshot.hasData ||
-                snapshot.connectionState == ConnectionState.done) {
-              if (snapshot.data!.isEmpty) {
-                return _buildEmptyState();
-              }
-            }
-            return FadeInContent(
-              child: ListView.builder(
-                padding: const EdgeInsets.all(16),
-                itemCount: snapshot.data!.length,
-                itemBuilder: (context, index) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: PasienItem(pasien: snapshot.data![index]),
-                  );
-                },
+      body: _buildBody(),
+    );
+  }
+
+  Widget _buildBody() {
+    if (_loading) {
+      return const Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            CircularProgressIndicator(),
+            SizedBox(height: 16),
+            Text("Memuat data..."),
+          ],
+        ),
+      );
+    }
+    if (_error != null) {
+      return _buildErrorState(_error.toString());
+    }
+    if (_items.isEmpty) {
+      return _buildEmptyState();
+    }
+    return RefreshIndicator(
+      onRefresh: _refresh,
+      child: FadeInContent(
+        child: ListView.builder(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(16),
+          itemCount: _items.length,
+          itemBuilder: (context, index) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: PasienItem(
+                key: ValueKey(_items[index].id),
+                pasien: _items[index],
+                onChanged: _refresh,
               ),
             );
           },
@@ -103,34 +137,34 @@ class _PasienPageState extends State<PasienPage> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.error_outline, size: 64, color: Colors.red),
+          const Icon(
+            Icons.error_outline,
+            size: 64,
+            color: AppColors.error,
+          ),
           const SizedBox(height: 16),
-          Text(
+          const Text(
             "Terjadi Kesalahan",
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Colors.red[700],
+              color: AppColors.error,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             error,
-            style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+            style: const TextStyle(
+              fontSize: 14,
+              color: AppColors.textSecondary,
+            ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 24),
           ElevatedButton.icon(
-            onPressed: _refresh,
+            onPressed: () => _load(),
             icon: const Icon(Icons.refresh),
             label: const Text("Coba Lagi"),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.green,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
           ),
         ],
       ),
@@ -142,10 +176,10 @@ class _PasienPageState extends State<PasienPage> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(
+          Icon(
             Icons.person_outline,
             size: 80,
-            color: Colors.grey,
+            color: AppColors.pasien.withValues(alpha: 0.45),
           ),
           const SizedBox(height: 24),
           const Text(
@@ -153,40 +187,26 @@ class _PasienPageState extends State<PasienPage> {
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
-              color: Colors.grey,
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 8),
-          Text(
+          const Text(
             "Belum ada data pasien. Tekan tombol + untuk menambahkan data baru.",
             style: TextStyle(
               fontSize: 14,
-              color: Colors.grey[600],
+              color: AppColors.textSecondary,
             ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 32),
           ElevatedButton.icon(
-            onPressed: () {
-              Navigator.push(
-                context,
-                PageTransition.slideFromRight(const PasienForm()),
-              );
-            },
+            onPressed: _openForm,
             icon: const Icon(Icons.add),
             label: const Text("Tambah Pasien"),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.green,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
           ),
         ],
       ),
     );
   }
 }
-
-
